@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#18372f">
+<title>Our Best of Britain — 2027</title>
+<style>
+:root{--forest:#18372f;--forest2:#24483d;--cream:#f7f3e9;--paper:#fffdf7;--gold:#c9a96a;--ink:#26352f;--muted:#778078;--line:#e8e1d2;--sage:#e7eee7}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+button,input{font:inherit}.hero{background:linear-gradient(145deg,#142e28,#315849);color:#fff;padding:30px 20px 28px;position:relative;overflow:hidden}
+.hero:after{content:"✦";position:absolute;right:22px;top:18px;color:#c9a96a;font-size:44px;opacity:.7}
+.kicker{font:600 10px/1.5 Arial,sans-serif;letter-spacing:2.4px;color:#d9c69c;text-transform:uppercase}
+h1{font-size:clamp(36px,9vw,56px);line-height:.98;font-weight:normal;margin:16px 0 12px;max-width:500px}
+.hero p{font:14px/1.6 Arial,sans-serif;color:#e4e9e2;max-width:340px;margin:0}
+.hero-bottom{display:flex;justify-content:space-between;align-items:end;margin-top:27px;font:10px Arial,sans-serif;letter-spacing:1.4px;color:#d9c69c;text-transform:uppercase}
+.wrap{max-width:760px;margin:auto;padding:20px 15px 50px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-1px}
+.stat{background:var(--paper);border:1px solid var(--line);padding:13px 9px;text-align:center;border-radius:0 0 12px 12px}
+.stat strong{display:block;font-size:25px;color:var(--forest);font-weight:normal}.stat span{font:10px Arial,sans-serif;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.progress-wrap{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin:17px 0 20px}
+.progress-head{display:flex;justify-content:space-between;gap:10px;font:12px Arial,sans-serif;margin-bottom:10px}.progress-head b{color:var(--forest)}
+.track{height:8px;background:#e9e5da;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:var(--gold);transition:width .25s}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:24px 2px 12px}
+.section-head h2{font-size:24px;font-weight:normal;margin:0;color:var(--forest)}
+.section-head small{font:10px Arial,sans-serif;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.adventure-launch{width:100%;display:flex;text-decoration:none;justify-content:space-between;align-items:center;padding:18px 19px;margin:4px 0 16px;border:1px solid #d8c9a8;border-radius:13px;background:var(--forest);color:#fff;text-align:left;cursor:pointer}.adventure-launch strong{font-size:23px;font-weight:normal}.adventure-launch span{font:11px Arial,sans-serif;color:#e3d4b2;letter-spacing:1px;text-transform:uppercase}.adventure-launch .arrow{font:24px Arial,sans-serif;color:var(--gold)}.adventure-list{display:none}.adventure-list.visible{display:block}.add-place{width:100%;padding:13px;border:1px dashed #b9b39f;border-radius:10px;background:#faf8f1;color:var(--forest);font:13px Arial,sans-serif;cursor:pointer;margin:8px 0 14px}.add-form{display:none;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;margin:8px 0 14px}.add-form.visible{display:block}.add-form label{display:block;font:11px Arial,sans-serif;color:var(--muted);margin:9px 0 5px}.add-form input,.add-form textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:#fff;font:13px Arial,sans-serif;color:var(--ink)}.add-form textarea{min-height:90px;resize:vertical}.form-actions{display:flex;gap:8px;margin-top:12px}.form-actions button{padding:10px 13px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--forest);font:12px Arial,sans-serif}.form-actions button.primary{background:var(--forest);color:white;border-color:var(--forest)}.back-link{border:0;background:transparent;color:var(--forest);font:12px Arial,sans-serif;text-decoration:underline;padding:8px 0;cursor:pointer}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:13px;margin:10px 0;overflow:hidden}
+.card-top{width:100%;border:0;background:transparent;padding:15px;text-align:left;display:flex;align-items:center;gap:12px;color:inherit;cursor:pointer}
+.num{width:37px;height:37px;border-radius:50%;background:var(--sage);color:var(--forest);display:grid;place-items:center;font:12px Arial,sans-serif;flex-shrink:0}
+.card-title{flex:1;min-width:0}.card-title strong{display:block;font-size:19px;font-weight:normal;color:var(--forest)}.card-title small{font:10px Arial,sans-serif;color:var(--muted);letter-spacing:.8px;text-transform:uppercase}
+.count{font:11px Arial,sans-serif;color:var(--muted);white-space:nowrap}.chev{color:var(--gold);font:20px Arial,sans-serif}
+.card.open .chev{transform:rotate(180deg)}
+.details{display:none;padding:0 15px 15px}.card.open .details{display:block}
+.intro{font:12px/1.5 Arial,sans-serif;color:var(--muted);padding:0 0 10px}
+.task{display:flex;align-items:flex-start;gap:10px;padding:11px 2px;border-top:1px solid #eee9df;font:13px/1.4 Arial,sans-serif;cursor:pointer}
+.task input{appearance:none;width:19px;height:19px;border:1.5px solid #b6b9aa;border-radius:5px;flex-shrink:0;margin:0;position:relative;background:#fff}
+.task input:checked{background:var(--forest);border-color:var(--forest)}
+.task input:checked:after{content:"✓";position:absolute;color:#fff;font:bold 14px Arial;left:3px;top:0}
+.task.done span{text-decoration:line-through;color:#92998f}
+.footer{margin-top:28px;padding:22px;text-align:center;background:var(--forest);color:#e8e4d8;border-radius:14px}
+.footer strong{font-size:21px;font-weight:normal;display:block;margin-bottom:6px}.footer p{font:11px/1.6 Arial,sans-serif;color:#d3ddd4;margin:0}
+.reset{border:0;background:transparent;color:#7d857b;text-decoration:underline;font:11px Arial,sans-serif;padding:12px;cursor:pointer}
+.empty{text-align:center;padding:24px;color:var(--muted);font:13px Arial,sans-serif}
+.photo-area{margin-top:17px;padding-top:15px;border-top:1px solid var(--line)}.photo-heading{font-size:18px;color:var(--forest);margin-bottom:5px}.photo-help{font:11px/1.5 Arial,sans-serif;color:var(--muted);margin-bottom:11px}.photo-picker{display:block;width:100%;padding:11px;border:1px dashed #b9b39f;border-radius:9px;background:#faf8f1;font:12px Arial,sans-serif;color:var(--forest)}.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.photo-card{background:#f5f1e7;border:1px solid var(--line);border-radius:10px;padding:7px;min-width:0}.photo-card img{width:100%;height:130px;object-fit:cover;border-radius:6px;display:block;background:#e8e1d2}.photo-card input{width:100%;margin-top:7px;padding:7px;border:1px solid var(--line);border-radius:6px;background:#fffdf7;font:11px Arial,sans-serif}.photo-delete{border:0;background:transparent;color:#8b5c50;font:11px Arial,sans-serif;text-decoration:underline;padding:7px 0 2px;cursor:pointer}.photo-empty{font:11px Arial,sans-serif;color:var(--muted);padding:10px 0}
+@media(min-width:600px){.hero{padding:42px max(calc((100vw - 720px)/2),30px)}.wrap{padding-top:25px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="kicker">A little collection of big adventures</div>
+ <h1>Our Best<br>of Britain</h1>
+ <p>Two people, new places, lovely little moments. Here's to making 2027 a year full of adventures.</p>
+ <div class="hero-bottom"><span>Our 2027 travel journal</span><span>Est. Christmas 2026</span></div>
+</header>
+<main class="wrap">
+ <div class="stats">
+  <div class="stat"><strong id="placesDone">0</strong><span>Places explored</span></div>
+  <div class="stat"><strong id="tasksDone">0</strong><span>Memories made</span></div>
+  <div class="stat"><strong id="totalPlaces">30</strong><span>Places to discover</span></div>
+ </div>
+ <section class="progress-wrap">
+  <div class="progress-head"><b>Our adventure so far</b><span id="percent">0% complete</span></div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+ </section>
+ <button class="adventure-launch" id="adventureLaunch" type="button"><strong>Adventures</strong><span>Open our destinations</span><b class="arrow">→</b></button>
+ <section id="adventureList" class="adventure-list">
+  <div class="section-head"><h2>Choose an adventure</h2><small id="destinationCount">30 destinations</small></div>
+  <button class="add-place" id="showAddPlace" type="button">＋ Add a new place</button>
+  <div class="add-form" id="addForm">
+   <h3 style="font-size:19px;font-weight:normal;color:var(--forest);margin:0">Add somewhere new</h3>
+   <label for="newName">Place name</label><input id="newName" maxlength="60" placeholder="e.g. Keswick">
+   <label for="newRegion">Region</label><input id="newRegion" maxlength="40" placeholder="e.g. North West">
+   <label for="newType">Type of place</label><input id="newType" maxlength="40" placeholder="e.g. Lakeside town">
+   <label for="newTasks">Your checklist (one activity per line)</label><textarea id="newTasks" placeholder="Explore the town
+Go for a lovely walk
+Find somewhere nice to eat
+Have a drink together
+Take a photo"></textarea>
+   <div class="form-actions"><button class="primary" id="savePlace" type="button">Add to our adventures</button><button id="cancelPlace" type="button">Cancel</button></div>
+  </div>
+  <div id="cards" class="cards"></div>
+  <div style="text-align:center"><button class="back-link" id="backFromList" type="button">← Back to our journal</button></div>
+ </section>
+ <div style="text-align:center"><button class="reset" id="reset">Reset all ticks</button></div>
+ <footer class="footer"><strong>Here's to the places we'll go.</strong><p>Take your time. Have the pint. Take the photo. Make the memory.<br>Love, always. ❤️</p></footer>
+</main>
+<script>
+const destinations = [{"name": "Chester", "region": "North West", "type": "Historic city", "tasks": ["Walk the Roman walls", "Explore the Rows", "Visit Chester Cathedral", "Have a pint in a traditional pub", "Take a photo by the Eastgate Clock"]}, {"name": "Liverpool", "region": "North West", "type": "City break", "tasks": ["Explore the Royal Albert Dock", "Visit the waterfront", "Discover the Beatles story", "Try food in the Baltic Triangle", "Have a drink in a cosy pub"]}, {"name": "Manchester", "region": "North West", "type": "City break", "tasks": ["Explore the Northern Quarter", "Visit the Science and Industry Museum", "Browse the shops", "Try a new restaurant", "Have a pint together"]}, {"name": "York", "region": "Yorkshire", "type": "Historic city", "tasks": ["Walk the city walls", "Explore The Shambles", "Visit York Minster", "Try a Yorkshire treat", "Have a drink in a historic pub"]}, {"name": "Newcastle", "region": "North East", "type": "City break", "tasks": ["Walk the Quayside", "Cross the Tyne Bridge", "Explore the Grainger Market", "Visit a museum or gallery", "Have a pint in a traditional pub"]}, {"name": "London", "region": "South East", "type": "Capital adventure", "tasks": ["See a famous landmark", "Walk along the South Bank", "Explore a market", "Visit a museum or gallery", "Have a meal somewhere new"]}, {"name": "Bath", "region": "South West", "type": "Historic city", "tasks": ["Visit the Roman Baths", "See Bath Abbey", "Walk the Royal Crescent", "Explore the independent shops", "Enjoy afternoon tea"]}, {"name": "Brighton", "region": "South East", "type": "Seaside city", "tasks": ["Walk Brighton Palace Pier", "Explore The Lanes", "Visit the Royal Pavilion", "Walk along the beach", "Eat fish and chips"]}, {"name": "Oxford", "region": "South East", "type": "University city", "tasks": ["Explore the historic colleges", "Visit the Bodleian Library", "Walk beside the River Cherwell", "Browse the covered market", "Have a pub lunch"]}, {"name": "Stratford-upon-Avon", "region": "West Midlands", "type": "Historic town", "tasks": ["Visit Shakespeare's birthplace", "Walk beside the River Avon", "Explore the historic centre", "Take a boat trip", "Enjoy a traditional pub"]}, {"name": "Durham", "region": "North East", "type": "Historic city", "tasks": ["Visit Durham Cathedral", "Explore Durham Castle", "Walk beside the River Wear", "Browse the market", "Have a pint in a traditional pub"]}, {"name": "Whitby", "region": "Yorkshire", "type": "Seaside town", "tasks": ["Climb the 199 steps", "Visit Whitby Abbey", "Explore the harbour", "Get fish and chips", "Walk the beach"]}, {"name": "Norwich", "region": "East of England", "type": "Historic city", "tasks": ["Explore Elm Hill", "Visit Norwich Castle", "Browse Norwich Market", "Visit the cathedral", "Take a riverside walk"]}, {"name": "Lincoln", "region": "East Midlands", "type": "Historic city", "tasks": ["Walk Steep Hill", "Visit Lincoln Cathedral", "Explore Lincoln Castle", "Browse the Bailgate area", "Stop at a traditional tea room"]}, {"name": "Nottingham", "region": "East Midlands", "type": "City break", "tasks": ["Visit Nottingham Castle", "Explore the City of Caves", "Discover the Robin Hood story", "Browse the Lace Market", "Enjoy a pub or restaurant"]}, {"name": "Winchester", "region": "South East", "type": "Historic city", "tasks": ["Visit Winchester Cathedral", "See the Great Hall and Round Table", "Walk beside the River Itchen", "Explore the historic high street", "Enjoy a country pub lunch"]}, {"name": "Cambridge", "region": "East of England", "type": "University city", "tasks": ["Go punting on the River Cam", "Explore the historic colleges", "Visit the Fitzwilliam Museum", "Browse the market", "Enjoy afternoon tea"]}, {"name": "Wells", "region": "South West", "type": "Historic city", "tasks": ["Visit Wells Cathedral", "Walk along Vicars' Close", "Explore the Bishop's Palace", "Browse the market", "Find an independent café"]}, {"name": "Alnwick", "region": "North East", "type": "Historic town", "tasks": ["Visit Alnwick Castle", "Explore Alnwick Garden", "Try the famous broomstick experience", "Browse the town centre", "Have a pub lunch"]}, {"name": "Canterbury", "region": "South East", "type": "Historic city", "tasks": ["Visit Canterbury Cathedral", "Take a river boat trip", "Wander the medieval streets", "Explore the independent shops", "Find a traditional pub"]}, {"name": "Whitstable", "region": "South East", "type": "Seaside town", "tasks": ["Walk the beach", "Explore Whitstable Harbour", "Try local seafood", "Browse independent shops", "Watch the sunset by the sea"]}, {"name": "Margate", "region": "South East", "type": "Seaside town", "tasks": ["Visit Dreamland", "Explore the Shell Grotto", "Visit Turner Contemporary", "Walk the seafront", "Explore the Old Town"]}, {"name": "Dover", "region": "South East", "type": "Coastal town", "tasks": ["Walk the White Cliffs", "Explore Dover Castle", "Enjoy the coastal views", "Visit the seafront", "Take a photo together"]}, {"name": "Folkestone", "region": "South East", "type": "Coastal town", "tasks": ["Explore Folkestone Harbour Arm", "Discover the outdoor art trail", "Visit the Creative Quarter", "Eat beside the sea", "Walk the coastal path"]}, {"name": "Holy Island (Lindisfarne)", "region": "North East", "type": "Island adventure", "tasks": ["Visit Lindisfarne Castle", "Explore the priory ruins", "Walk around the island", "Stop at a local café or pub", "Check safe tidal crossing times"]}, {"name": "Hexham", "region": "North East", "type": "Historic town", "tasks": ["Visit Hexham Abbey", "Explore the Old Gaol", "Browse the market town", "Walk beside the River Tyne", "Enjoy a traditional pub"]}, {"name": "Corbridge", "region": "North East", "type": "Historic village", "tasks": ["Explore the Roman town remains", "Browse independent shops", "Walk beside the River Tyne", "Find a cosy café", "Enjoy a country pub"]}, {"name": "Shrewsbury", "region": "West Midlands", "type": "Historic town", "tasks": ["Explore the medieval streets", "Visit Shrewsbury Castle", "Walk beside the River Severn", "Browse the market", "Find a traditional pub"]}, {"name": "Sheffield", "region": "Yorkshire", "type": "City break", "tasks": ["Visit the Winter Garden", "Explore Kelham Island Museum", "Discover the independent food scene", "Walk in the Botanical Gardens", "Enjoy a city-centre pub"]}, {"name": "Blackpool", "region": "North West", "type": "Seaside resort", "tasks": ["Visit Blackpool Tower", "Enjoy the Pleasure Beach", "Walk the promenade", "Have fish and chips", "Explore the seafront attractions"]}];
+const BASE_DESTINATIONS=destinations.slice();
+const CUSTOM_KEY='best-of-britain-custom-places-v1';
+try{const saved=JSON.parse(localStorage.getItem(CUSTOM_KEY)||'[]');if(Array.isArray(saved))destinations.push(...saved)}catch(e){}
+const KEY='best-of-britain-2027-v1';
+const PHOTO_DB='best-of-britain-photo-albums';
+let photoDbPromise;
+function openPhotoDb(){if(!('indexedDB' in window))return Promise.reject(new Error('Photo storage is not available in this browser.'));if(!photoDbPromise)photoDbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open(PHOTO_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('photos')){const store=db.createObjectStore('photos',{keyPath:'id'});store.createIndex('city','city',{unique:false})}};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});return photoDbPromise}
+function photoRequest(mode,work){return openPhotoDb().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction('photos',mode),store=tx.objectStore('photos');let result;try{result=work(store)}catch(e){reject(e);return}tx.oncomplete=()=>resolve(result&&result.result!==undefined?result.result:result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Photo save was interrupted'))}))}
+function getCityPhotos(city){return photoRequest('readonly',store=>{const req=store.index('city').getAll(city);return req}).then(x=>x||[])}
+function savePhoto(record){return photoRequest('readwrite',store=>store.put(record))}
+function deletePhoto(id){return photoRequest('readwrite',store=>store.delete(id))}
+let checked={};
+try{checked=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){checked={}}
+const $=id=>document.getElementById(id);
+function taskKey(i,j){return i+'-'+j}
+function countFor(i){return destinations[i].tasks.filter((_,j)=>!!checked[taskKey(i,j)]).length}
+function totals(){let total=destinations.reduce((s,d)=>s+d.tasks.length,0),done=Object.values(checked).filter(Boolean).length,places=destinations.filter((d,i)=>countFor(i)===d.tasks.length).length;return{total,done,places}}
+function updateStats(){let t=totals();$('placesDone').textContent=t.places;$('tasksDone').textContent=t.done;$('totalPlaces').textContent=destinations.length;let p=Math.round(t.done/t.total*100);$('percent').textContent=p+'% complete';$('fill').style.width=p+'%'}
+function render(){
+ const host=$('cards');host.innerHTML='';
+ destinations.forEach((d,i)=>{
+  let n=countFor(i),complete=n===d.tasks.length,started=n>0;
+  const card=document.createElement('article');card.className='card';card.dataset.index=i;
+  const top=document.createElement('button');top.className='card-top';top.type='button';top.setAttribute('aria-expanded','false');
+  top.innerHTML=`<span class="num">${String(i+1).padStart(2,'0')}</span><span class="card-title"><strong></strong><small></small></span><span class="count">${n}/${d.tasks.length}</span><span class="chev">⌄</span>`;
+  top.querySelector('strong').textContent=d.name;top.querySelector('small').textContent=d.region+' · '+d.type;
+  const details=document.createElement('div');details.className='details';
+  const intro=document.createElement('div');intro.className='intro';intro.textContent=complete?'You did it! Every adventure here is ticked off.':started?'Lovely start — keep collecting memories.':'Your little checklist for this visit. Tick each one as you go.';details.append(intro);
+  d.tasks.forEach((task,j)=>{let key=taskKey(i,j),label=document.createElement('label');label.className='task'+(checked[key]?' done':'');let input=document.createElement('input');input.type='checkbox';input.checked=!!checked[key];input.addEventListener('change',()=>{checked[key]=input.checked;localStorage.setItem(KEY,JSON.stringify(checked));render();});let span=document.createElement('span');span.textContent=task;label.append(input,span);details.append(label)});
+  const album=document.createElement('section');album.className='photo-area';const heading=document.createElement('div');heading.className='photo-heading';heading.textContent='Our '+d.name+' photo album';const help=document.createElement('div');help.className='photo-help';help.textContent='Add photos from this visit. They will stay in '+d.name+' only, with space for your own captions.';const picker=document.createElement('input');picker.className='photo-picker';picker.type='file';picker.accept='image/*';picker.multiple=true;picker.setAttribute('aria-label','Add photos to '+d.name);const gallery=document.createElement('div');gallery.className='gallery';const empty=document.createElement('div');empty.className='photo-empty';empty.textContent='Your memories will appear here once you add your first photo.';album.append(heading,help,picker,empty,gallery);details.append(album);
+  function refreshGallery(){getCityPhotos(d.name).then(photos=>{gallery.innerHTML='';empty.style.display=photos.length?'none':'block';photos.sort((a,b)=>a.created-b.created).forEach(photo=>{const item=document.createElement('div');item.className='photo-card';const img=document.createElement('img');img.alt='Photo from '+d.name;img.src=URL.createObjectURL(photo.blob);const caption=document.createElement('input');caption.type='text';caption.maxLength=100;caption.placeholder='Add a little memory…';caption.value=photo.caption||'';caption.setAttribute('aria-label','Photo caption');caption.addEventListener('change',()=>{photo.caption=caption.value;savePhoto(photo)});const del=document.createElement('button');del.type='button';del.className='photo-delete';del.textContent='Remove photo';del.addEventListener('click',()=>{deletePhoto(photo.id).then(refreshGallery).catch(()=>alert('Sorry, this photo could not be removed.'))});item.append(img,caption,del);gallery.append(item)})}).catch(()=>{empty.textContent='Photo albums need a browser that supports local photo storage. Please try Safari on your iPhone.'})}
+  picker.addEventListener('change',async()=>{const files=[...picker.files||[]];if(!files.length)return;picker.disabled=true;try{for(const file of files){if(!file.type.startsWith('image/'))continue;await savePhoto({id:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random()),city:d.name,blob:file,caption:'',created:Date.now()})}await refreshGallery()}catch(e){alert('The photos could not be saved. Your phone may be low on storage.')}finally{picker.disabled=false;picker.value=''}});
+  refreshGallery();top.addEventListener('click',()=>{card.classList.toggle('open');top.setAttribute('aria-expanded',card.classList.contains('open')?'true':'false')});card.append(top,details);host.append(card);
+ });
+ $('totalPlaces').textContent=destinations.length;$('destinationCount').textContent=destinations.length+' destinations';updateStats();
+}
+$('adventureLaunch').addEventListener('click',()=>{$('adventureList').classList.add('visible');$('adventureLaunch').style.display='none';window.scrollTo({top:$('adventureList').offsetTop-10,behavior:'smooth'})});
+$('backFromList').addEventListener('click',()=>{$('adventureList').classList.remove('visible');$('adventureLaunch').style.display='flex';window.scrollTo({top:0,behavior:'smooth'})});
+$('showAddPlace').addEventListener('click',()=>{$('addForm').classList.toggle('visible')});
+$('cancelPlace').addEventListener('click',()=>{$('addForm').classList.remove('visible')});
+$('savePlace').addEventListener('click',()=>{const name=$('newName').value.trim(),region=$('newRegion').value.trim()||'England',type=$('newType').value.trim()||'New adventure',tasks=$('newTasks').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!name){alert('Add a place name first.');return}if(destinations.some(d=>d.name.toLowerCase()===name.toLowerCase())){alert('That place is already in your adventures.');return}if(!tasks.length)tasks.push('Explore somewhere new','Find somewhere lovely to eat','Enjoy a walk together','Have a drink together','Take a photo together');const place={name,region,type,tasks};destinations.push(place);localStorage.setItem(CUSTOM_KEY,JSON.stringify(destinations.slice(BASE_DESTINATIONS.length)));['newName','newRegion','newType','newTasks'].forEach(id=>$(id).value='');$('addForm').classList.remove('visible');render();const cards=[...document.querySelectorAll('.card')];cards[cards.length-1]?.scrollIntoView({behavior:'smooth',block:'center'})});
+render();
+$('reset').addEventListener('click',()=>{if(confirm('Clear every tick and start the adventure checklist again?')){checked={};localStorage.removeItem(KEY);render()}});
+</script>
+</body></html>
