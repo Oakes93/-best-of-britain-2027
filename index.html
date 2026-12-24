@@ -198,6 +198,13 @@ Take a photo together"></textarea>
     <button type="submit" style="padding:11px 13px;border:0;border-radius:8px;background:var(--forest);color:white;font:12px Arial,sans-serif">＋ Add</button>
   </form>
   <div id="activitiesList" class="activity-list"></div>
+  <section class="photo-area" id="activitiesMemories">
+   <div class="photo-heading">Our Activities photo album 📸</div>
+   <div class="photo-help">One album for all the fun we've had doing things together. Add your favourite activity photos here.</div>
+   <input class="photo-picker" id="activitiesPhotoPicker" type="file" accept="image/*" multiple>
+   <div class="gallery" id="activitiesPhotoGallery"></div>
+   <div class="photo-empty" id="activitiesPhotoEmpty">Your activity memories will appear here.</div>
+  </section>
 </section>
  <footer class="footer"><strong>Here's to the places we'll go.</strong><p>Take your time. Have the pint. Take the photo. Make the memory.<br>Love, always. ❤️</p></footer>
 </main>
@@ -237,7 +244,7 @@ function buildCards(host,places,kind){host.innerHTML='';places.forEach((d,i)=>{c
 function render(){buildCards($('cards'),destinations,'our');$('totalPlaces').textContent=destinations.length;$('destinationCount').textContent=destinations.length+' destinations';updateStats()}
 function renderMax(){buildCards($('maxCards'),maxPlaces,'max');$('maxCount').textContent=maxPlaces.length+' places'}
 function showOnly(id){const pages=['adventureList','maxPage','souvenirPage','activitiesPage'];const launches=['adventureLaunch','maxLaunch','souvenirLaunch','activitiesLaunch'];pages.forEach(x=>{const p=$(x);if(p){p.classList.remove('visible');p.style.display='none'}});launches.forEach(x=>{const b=$(x);if(b)b.style.display='flex'});if(id==='homePage')id=null;if(id){const panel=$(id);if(!panel)return;panel.classList.add('visible');panel.style.display='block';const launch={adventureList:'adventureLaunch',maxPage:'maxLaunch',souvenirPage:'souvenirLaunch',activitiesPage:'activitiesLaunch'}[id];if(launch&&$(launch))$(launch).style.display='none';requestAnimationFrame(()=>window.scrollTo({top:Math.max(0,panel.getBoundingClientRect().top+window.scrollY-10),behavior:'smooth'}))}else window.scrollTo({top:0,behavior:'smooth'})}
-$('adventureLaunch').addEventListener('click',()=>showOnly('adventureList'));$('backFromList').addEventListener('click',()=>showOnly(null));$('maxLaunch').addEventListener('click',()=>{renderMax();showOnly('maxPage')});$('backFromMax').addEventListener('click',()=>showOnly(null));$('souvenirLaunch').addEventListener('click',()=>{renderSouvenirs();showOnly('souvenirPage')});$('backFromSouvenirs').addEventListener('click',()=>showOnly(null));$('activitiesLaunch').addEventListener('click',()=>{renderActivities();showOnly('activitiesPage')});
+$('adventureLaunch').addEventListener('click',()=>showOnly('adventureList'));$('backFromList').addEventListener('click',()=>showOnly(null));$('maxLaunch').addEventListener('click',()=>{renderMax();showOnly('maxPage')});$('backFromMax').addEventListener('click',()=>showOnly(null));$('souvenirLaunch').addEventListener('click',()=>{renderSouvenirs();showOnly('souvenirPage')});$('backFromSouvenirs').addEventListener('click',()=>showOnly(null));$('activitiesLaunch').addEventListener('click',()=>{renderActivities();renderActivitiesAlbum();showOnly('activitiesPage')});
 $('showAddPlace').addEventListener('click',()=>$('addForm').classList.toggle('visible'));$('cancelPlace').addEventListener('click',()=>$('addForm').classList.remove('visible'));
 $('savePlace').addEventListener('click',()=>{const name=$('newName').value.trim(),region=$('newRegion').value.trim()||'England',type=$('newType').value.trim()||'New adventure',tasks=$('newTasks').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!name)return alert('Add a place name first.');if(destinations.some(d=>d.name.toLowerCase()===name.toLowerCase()))return alert('That place is already in your adventures.');if(!tasks.length)tasks.push('Explore somewhere new','Find somewhere lovely to eat','Enjoy a walk together','Have a drink together','Take a photo together');destinations.push({name,region,type,tasks});localStorage.setItem(CUSTOM_KEY,JSON.stringify(destinations.filter(x=>!BASE_DESTINATIONS.some(b=>b.name===x.name))));['newName','newRegion','newType','newTasks'].forEach(id=>$(id).value='');$('addForm').classList.remove('visible');render()});
 $('showMaxAdd').addEventListener('click',()=>$('maxAddForm').classList.toggle('visible'));$('cancelMaxPlace').addEventListener('click',()=>$('maxAddForm').classList.remove('visible'));
@@ -262,6 +269,59 @@ let ourActivities = (() => {
   }
 })();
 function saveActivities() { localStorage.setItem(activitiesStorageKey, JSON.stringify(ourActivities)); }
+function renderActivitiesAlbum() {
+  const host = document.getElementById('activitiesPhotoGallery');
+  const empty = document.getElementById('activitiesPhotoEmpty');
+  if (!host || !empty || typeof getCityPhotos !== 'function') return;
+  getCityPhotos('activities::all').then(photos => {
+    host.innerHTML = '';
+    empty.style.display = photos.length ? 'none' : 'block';
+    photos.sort((a,b) => a.created-b.created).forEach(photo => {
+      const item = document.createElement('div');
+      item.className = 'photo-card';
+      const img = document.createElement('img');
+      img.alt = 'Photo from one of our activities';
+      img.src = URL.createObjectURL(photo.blob);
+      img.addEventListener('click', () => openPhotoViewer(img.src, img.alt));
+      const caption = document.createElement('input');
+      caption.maxLength = 100;
+      caption.placeholder = 'Add a little memory…';
+      caption.value = photo.caption || '';
+      caption.addEventListener('change', () => { photo.caption = caption.value; savePhoto(photo); });
+      const del = document.createElement('button');
+      del.className = 'photo-delete';
+      del.type = 'button';
+      del.textContent = 'Remove photo';
+      del.addEventListener('click', () => deletePhoto(photo.id).then(renderActivitiesAlbum));
+      item.append(img, caption, del);
+      host.append(item);
+    });
+  }).catch(() => { empty.textContent = 'Photo storage is unavailable in this browser.'; });
+}
+(() => {
+  const picker = document.getElementById('activitiesPhotoPicker');
+  if (picker && !picker.dataset.bound) {
+    picker.dataset.bound = 'true';
+    picker.addEventListener('change', async () => {
+      const files = [...picker.files || []];
+      if (!files.length) return;
+      picker.disabled = true;
+      try {
+        for (const file of files) {
+          if (file.type.startsWith('image/')) {
+            await savePhoto({id:(crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random()), city:'activities::all', blob:file, caption:'', created:Date.now()});
+          }
+        }
+        renderActivitiesAlbum();
+      } catch (e) {
+        alert('The activity photos could not be saved. Your phone may be low on storage.');
+      } finally {
+        picker.disabled = false;
+        picker.value = '';
+      }
+    });
+  }
+})();
 function renderActivities() {
   const list = document.getElementById('activitiesList');
   if (!list) return;
