@@ -78,6 +78,16 @@ h1{font-size:clamp(36px,9vw,56px);line-height:.98;font-weight:normal;margin:16px
 .photo-viewer-close{position:absolute;top:14px;right:16px;width:44px;height:44px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font:30px/1 Arial,sans-serif;cursor:pointer}
 .photo-viewer-hint{position:absolute;top:24px;left:16px;color:#fff;font:12px Arial,sans-serif;opacity:.8}
 
+.home-launch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 18px}
+.home-launch-grid .adventure-launch{min-width:0;min-height:158px;height:100%;margin:0;padding:15px 13px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:7px;border-radius:14px;position:relative;overflow:hidden}
+.home-launch-grid .adventure-launch strong{font-size:clamp(17px,4.5vw,21px);line-height:1.15;max-width:100%;overflow-wrap:anywhere}
+.home-launch-grid .adventure-launch span{font-size:9px;line-height:1.4;letter-spacing:.7px;text-align:left;max-width:90%}
+.home-launch-grid .adventure-launch .arrow{position:absolute;right:12px;bottom:12px;font-size:22px}
+.home-launch-grid .adventure-launch::after{width:76%;height:62%;right:7px;top:7px;transform:none;opacity:.2;background-position:top right}
+.home-launch-grid #maxLaunch{background:#315849}
+.home-launch-grid #souvenirLaunch{background:#6b5a3d;border-color:#8d7957}
+.home-launch-grid #activitiesLaunch{background:#36515a;border-color:#58727a}
+@media(max-width:360px){.home-launch-grid{gap:8px}.home-launch-grid .adventure-launch{min-height:145px;padding:12px 10px}.home-launch-grid .adventure-launch strong{font-size:16px}.home-launch-grid .adventure-launch span{font-size:8px}}
 </style>
 </head>
 <body>
@@ -97,12 +107,12 @@ h1{font-size:clamp(36px,9vw,56px);line-height:.98;font-weight:normal;margin:16px
   <div class="progress-head"><b>Our adventure so far</b><span id="percent">0% complete</span></div>
   <div class="track"><div class="fill" id="fill"></div></div>
  </section>
- <button class="adventure-launch" id="adventureLaunch" type="button"><strong>Adventures</strong><span>Open our destinations</span><b class="arrow">→</b></button>
- <button class="adventure-launch" id="maxLaunch" type="button"><strong>Max's Adventures 🐾</strong><span>Explore together</span><b class="arrow">→</b></button>
- <button class="adventure-launch" id="souvenirLaunch" type="button"><strong>Our Souvenirs</strong><span>Keep the little treasures</span><b class="arrow">→</b></button>
-<button class="adventure-launch activities-launch" id="activitiesLaunch" type="button">
-  <strong>Activities</strong><span>Little plans, big memories</span>
-</button>
+ <section class="home-launch-grid" aria-label="Choose a section">
+  <button class="adventure-launch" id="adventureLaunch" type="button"><strong>Adventures</strong><span>Open our destinations</span><b class="arrow">→</b></button>
+  <button class="adventure-launch" id="maxLaunch" type="button"><strong>Max's Adventures 🐾</strong><span>Explore together</span><b class="arrow">→</b></button>
+  <button class="adventure-launch" id="souvenirLaunch" type="button"><strong>Our Souvenirs</strong><span>Keep the little treasures</span><b class="arrow">→</b></button>
+  <button class="adventure-launch activities-launch" id="activitiesLaunch" type="button"><strong>Activities</strong><span>Little plans, big memories</span><b class="arrow">→</b></button>
+ </section>
  <section id="adventureList" class="adventure-list">
   <div class="section-head"><h2>Choose an adventure</h2><small id="destinationCount">30 destinations</small></div>
   <button class="add-place" id="showAddPlace" type="button">＋ Add a new place</button>
