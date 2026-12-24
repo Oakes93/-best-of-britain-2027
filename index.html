@@ -65,7 +65,9 @@ h1{font-size:clamp(36px,9vw,56px);line-height:.98;font-weight:normal;margin:16px
 .activity-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-top:18px; }
 .activity-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--paper); font:13px Arial,sans-serif; color:var(--ink); }
 .activity-check { display:flex; align-items:center; gap:11px; flex:1; min-width:0; cursor:pointer; }
-.activity-check input { width:19px; height:19px; flex:0 0 19px; accent-color:var(--forest); cursor:pointer; }
+.activity-check input { appearance:none; -webkit-appearance:none; width:22px; height:22px; flex:0 0 22px; margin:0; border:2px solid #9ba797; border-radius:6px; background:#fff; cursor:pointer; position:relative; display:inline-block; }
+.activity-check input:checked { background:var(--forest); border-color:var(--forest); }
+.activity-check input:checked::after { content:'✓'; position:absolute; color:#fff; font:bold 16px Arial,sans-serif; left:3px; top:0; }
 .activity-name { overflow-wrap:anywhere; }
 .activity-item.completed .activity-name { text-decoration:line-through; opacity:.55; }
 .activity-item button { border:0; border-radius:9px; padding:8px 11px; cursor:pointer; background:#f5e9e4; color:#895447; font:11px Arial,sans-serif; }
@@ -253,22 +255,25 @@ function renderActivities() {
     list.appendChild(item);
   });
 }
-document.addEventListener('DOMContentLoaded', () => {
+(() => {
   const form = document.getElementById('activityForm');
   const input = document.getElementById('activityName');
-  if (form && input) form.addEventListener('submit', event => {
-    event.preventDefault();
-    const name = input.value.trim();
-    if (!name) return;
-    if (ourActivities.some(item => item.name.toLowerCase() === name.toLowerCase())) {
-      input.setCustomValidity('That activity is already on your list.');
-      input.reportValidity(); input.setCustomValidity(''); return;
-    }
-    ourActivities.push({id:'activity-'+Date.now()+'-'+Math.random().toString(36).slice(2,7), name});
-    saveActivities(); renderActivities(); input.value = '';
-  });
+  if (form && input && !form.dataset.bound) {
+    form.dataset.bound = 'true';
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = input.value.trim();
+      if (!name) return;
+      if (ourActivities.some(item => item.name.toLowerCase() === name.toLowerCase())) {
+        input.setCustomValidity('That activity is already on your list.');
+        input.reportValidity(); input.setCustomValidity(''); return;
+      }
+      ourActivities.push({id:'activity-'+Date.now()+'-'+Math.random().toString(36).slice(2,7), name, completed:false});
+      saveActivities(); renderActivities(); input.value = '';
+    });
+  }
   renderActivities();
-});
+})();
 
 </script>
 </body></html>
