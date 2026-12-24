@@ -237,7 +237,7 @@ const PHOTO_DB='best-of-britain-photo-albums';let photoDbPromise;
 function openPhotoDb(){if(!('indexedDB' in window))return Promise.reject(new Error('Photo storage is not available in this browser.'));if(!photoDbPromise)photoDbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open(PHOTO_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('photos')){const store=db.createObjectStore('photos',{keyPath:'id'});store.createIndex('city','city',{unique:false})}};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});return photoDbPromise}
 function photoRequest(mode,work){return openPhotoDb().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction('photos',mode),store=tx.objectStore('photos');let result;try{result=work(store)}catch(e){reject(e);return}tx.oncomplete=()=>resolve(result&&result.result!==undefined?result.result:result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Photo save was interrupted'))}))}
 function getCityPhotos(city){return photoRequest('readonly',store=>store.index('city').getAll(city)).then(x=>x||[])}
-function savePhoto(record){return photoRequest('readwrite',store=>store.put(record))}function deletePhoto(id){return photoRequest('readwrite',store=>store.delete(id))}
+function savePhoto(record){return photoRequest('readwrite',store=>store.put(record)).then(result=>{if(typeof updateHomeCounters==='function')updateHomeCounters();return result})}function deletePhoto(id){return photoRequest('readwrite',store=>store.delete(id)).then(result=>{if(typeof updateHomeCounters==='function')updateHomeCounters();return result})}
 let checked={},maxChecked={};try{checked=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}try{maxChecked=JSON.parse(localStorage.getItem(MAX_CHECK_KEY)||'{}')||{}}catch(e){}
 // Migrate earlier index-based checklist keys to stable place-name keys before allowing removals.
 Object.keys(checked).forEach(k=>{if(/^\d+-\d+$/.test(k)){const [i,j]=k.split('-').map(Number),d=originalOrder[i];if(d){checked[d.name+'::'+j]=checked[k];delete checked[k]}}});localStorage.setItem(KEY,JSON.stringify(checked));
@@ -283,12 +283,15 @@ function updateHomeCounters() {
   const souvenirCount = document.getElementById('souvenirTotal');
   const maxCount = document.getElementById('maxAdventureTotal');
   const activityCount = document.getElementById('activityTotal');
-  if (maxCount && typeof maxPlaces !== 'undefined' && typeof maxChecked !== 'undefined') {
-    maxCount.textContent = maxPlaces.filter(place => place.tasks.length > 0 && place.tasks.every((_, i) => !!maxChecked[place.name + '::' + i])).length;
-  }
   if (activityCount) activityCount.textContent = ourActivities.filter(activity => !!activity.completed).length;
-  if (souvenirCount && typeof getCityPhotos === 'function') {
-    getCityPhotos('souvenirs').then(photos => { souvenirCount.textContent = photos.length; }).catch(() => {});
+  if ((souvenirCount || maxCount) && typeof photoRequest === 'function') {
+    photoRequest('readonly', store => store.getAll()).then(photos => {
+      const savedPhotos = photos || [];
+      if (souvenirCount) souvenirCount.textContent = savedPhotos.filter(photo => photo.city === 'souvenirs').length;
+      // Each photo added to Max's general album or a named Max adventure album
+      // acts like one tick on the home-page adventure counter.
+      if (maxCount) maxCount.textContent = savedPhotos.filter(photo => typeof photo.city === 'string' && photo.city.startsWith('max::')).length;
+    }).catch(() => {});
   }
 }
 
