@@ -64,6 +64,10 @@ h1{font-size:clamp(36px,9vw,56px);line-height:.98;font-weight:normal;margin:16px
 }
 .activity-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-top:18px; }
 .activity-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--paper); font:13px Arial,sans-serif; color:var(--ink); }
+.activity-check { display:flex; align-items:center; gap:11px; flex:1; min-width:0; cursor:pointer; }
+.activity-check input { width:19px; height:19px; flex:0 0 19px; accent-color:var(--forest); cursor:pointer; }
+.activity-name { overflow-wrap:anywhere; }
+.activity-item.completed .activity-name { text-decoration:line-through; opacity:.55; }
 .activity-item button { border:0; border-radius:9px; padding:8px 11px; cursor:pointer; background:#f5e9e4; color:#895447; font:11px Arial,sans-serif; }
 
 </style>
@@ -221,9 +225,22 @@ function renderActivities() {
   list.innerHTML = '';
   ourActivities.forEach(activity => {
     const item = document.createElement('div');
-    item.className = 'activity-item';
-    const label = document.createElement('span');
-    label.textContent = activity.name;
+    item.className = 'activity-item' + (activity.completed ? ' completed' : '');
+    const label = document.createElement('label');
+    label.className = 'activity-check';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = !!activity.completed;
+    checkbox.setAttribute('aria-label', 'Mark ' + activity.name + ' as completed');
+    checkbox.addEventListener('change', () => {
+      activity.completed = checkbox.checked;
+      item.classList.toggle('completed', activity.completed);
+      saveActivities();
+    });
+    const name = document.createElement('span');
+    name.className = 'activity-name';
+    name.textContent = activity.name;
+    label.append(checkbox, name);
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = 'Delete';
