@@ -20,6 +20,11 @@ h1{font-size:clamp(36px,9vw,56px);line-height:.98;font-weight:normal;margin:16px
 .progress-wrap{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin:17px 0 20px}
 .progress-head{display:flex;justify-content:space-between;gap:10px;font:12px Arial,sans-serif;margin-bottom:10px}.progress-head b{color:var(--forest)}
 .track{height:8px;background:#e9e5da;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:var(--gold);transition:width .25s}
+.mini-counters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
+.mini-counter{text-align:center;min-width:0}
+.mini-counter strong{display:block;font:normal 23px Georgia,'Times New Roman',serif;color:var(--forest);line-height:1.15}
+.mini-counter span{display:block;margin-top:4px;font:9px Arial,sans-serif;color:var(--muted);letter-spacing:.7px;text-transform:uppercase;line-height:1.3}
+
 .section-head{display:flex;justify-content:space-between;align-items:end;margin:24px 2px 12px}
 .section-head h2{font-size:24px;font-weight:normal;margin:0;color:var(--forest)}
 .section-head small{font:10px Arial,sans-serif;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
@@ -128,6 +133,11 @@ h1{font-size:clamp(36px,9vw,56px);line-height:.98;font-weight:normal;margin:16px
  <section class="progress-wrap">
   <div class="progress-head"><b>Our adventure so far</b><span id="percent">0% complete</span></div>
   <div class="track"><div class="fill" id="fill"></div></div>
+  <div class="mini-counters" aria-label="Our other adventure totals">
+   <div class="mini-counter"><strong id="souvenirTotal">0</strong><span>Souvenirs</span></div>
+   <div class="mini-counter"><strong id="maxAdventureTotal">0</strong><span>Max's adventures</span></div>
+   <div class="mini-counter"><strong id="activityTotal">0</strong><span>Activities</span></div>
+  </div>
  </section>
  <section class="home-launch-grid" aria-label="Choose a section">
   <button class="adventure-launch" id="adventureLaunch" type="button"><strong>Adventures</strong><span>Open our destinations</span><b class="arrow">→</b></button>
@@ -242,7 +252,7 @@ function buildCards(host,places,kind){host.innerHTML='';places.forEach((d,i)=>{c
  d.tasks.forEach((task,j)=>{const key=checkKey(j),label=document.createElement('label');label.className='task'+(checks[key]?' done':'');const input=document.createElement('input');input.type='checkbox';input.checked=!!checks[key];input.addEventListener('change',()=>{checks[key]=input.checked;localStorage.setItem(kind==='max'?MAX_CHECK_KEY:KEY,JSON.stringify(checks));kind==='max'?renderMax():render()});const span=document.createElement('span');span.textContent=task;label.append(input,span);details.append(label)});
  details.append(makePhotoAlbum(d,kind==='max'?'max::'+d.name:'our::'+d.name));const remove=document.createElement('button');remove.className='remove-place';remove.type='button';remove.textContent='Remove this place';remove.addEventListener('click',()=>{if(!confirm('Remove '+d.name+' from '+(kind==='max'?"Max's adventures":"Our Adventures")+'? This will remove it from this list.'))return;if(kind==='max'){maxPlaces=maxPlaces.filter(x=>x.name!==d.name);localStorage.setItem(MAX_KEY,JSON.stringify(maxPlaces));d.tasks.forEach((_,j)=>delete maxChecked[d.name+'::'+j]);localStorage.setItem(MAX_CHECK_KEY,JSON.stringify(maxChecked));renderMax()}else{if(BASE_DESTINATIONS.some(x=>x.name===d.name)&&!removed.includes(d.name))removed.push(d.name);localStorage.setItem(REMOVED_KEY,JSON.stringify(removed));destinations.splice(destinations.indexOf(d),1);localStorage.setItem(CUSTOM_KEY,JSON.stringify(destinations.filter(x=>!BASE_DESTINATIONS.some(b=>b.name===x.name))));d.tasks.forEach((_,j)=>delete checked[taskKey(d,j)]);localStorage.setItem(KEY,JSON.stringify(checked));render()}});details.append(remove);top.addEventListener('click',()=>{card.classList.toggle('open');top.setAttribute('aria-expanded',card.classList.contains('open')?'true':'false')});card.append(top,details);host.append(card)})}
 function render(){buildCards($('cards'),destinations,'our');$('totalPlaces').textContent=destinations.length;$('destinationCount').textContent=destinations.length+' destinations';updateStats()}
-function renderMax(){buildCards($('maxCards'),maxPlaces,'max');$('maxCount').textContent=maxPlaces.length+' places'}
+function renderMax(){buildCards($('maxCards'),maxPlaces,'max');$('maxCount').textContent=maxPlaces.length+' places';if(typeof updateHomeCounters==='function')updateHomeCounters()}
 function showOnly(id){const pages=['adventureList','maxPage','souvenirPage','activitiesPage'];const launches=['adventureLaunch','maxLaunch','souvenirLaunch','activitiesLaunch'];pages.forEach(x=>{const p=$(x);if(p){p.classList.remove('visible');p.style.display='none'}});launches.forEach(x=>{const b=$(x);if(b)b.style.display='flex'});if(id==='homePage')id=null;if(id){const panel=$(id);if(!panel)return;panel.classList.add('visible');panel.style.display='block';const launch={adventureList:'adventureLaunch',maxPage:'maxLaunch',souvenirPage:'souvenirLaunch',activitiesPage:'activitiesLaunch'}[id];if(launch&&$(launch))$(launch).style.display='none';requestAnimationFrame(()=>window.scrollTo({top:Math.max(0,panel.getBoundingClientRect().top+window.scrollY-10),behavior:'smooth'}))}else window.scrollTo({top:0,behavior:'smooth'})}
 $('adventureLaunch').addEventListener('click',()=>showOnly('adventureList'));$('backFromList').addEventListener('click',()=>showOnly(null));$('maxLaunch').addEventListener('click',()=>{renderMax();showOnly('maxPage')});$('backFromMax').addEventListener('click',()=>showOnly(null));$('souvenirLaunch').addEventListener('click',()=>{renderSouvenirs();showOnly('souvenirPage')});$('backFromSouvenirs').addEventListener('click',()=>showOnly(null));$('activitiesLaunch').addEventListener('click',()=>{renderActivities();renderActivitiesAlbum();showOnly('activitiesPage')});
 $('showAddPlace').addEventListener('click',()=>$('addForm').classList.toggle('visible'));$('cancelPlace').addEventListener('click',()=>$('addForm').classList.remove('visible'));
@@ -251,7 +261,7 @@ $('showMaxAdd').addEventListener('click',()=>$('maxAddForm').classList.toggle('v
 $('saveMaxPlace').addEventListener('click',()=>{const name=$('maxName').value.trim(),region=$('maxRegion').value.trim()||'Adventure',tasks=$('maxTasks').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!name)return alert('Add a place name first.');if(maxPlaces.some(x=>x.name.toLowerCase()===name.toLowerCase()))return alert("That place is already in Max's adventures.");maxPlaces.push({name,region,type:'Max’s adventure',tasks:tasks.length?tasks:['Enjoy a lovely walk','Have a sniff around','Take a photo together']});localStorage.setItem(MAX_KEY,JSON.stringify(maxPlaces));['maxName','maxRegion','maxTasks'].forEach(id=>$(id).value='');$('maxAddForm').classList.remove('visible');renderMax()});
 function renderMaxMemories(){getCityPhotos('max::all').then(photos=>{const host=$('maxPhotoGallery');host.innerHTML='';$('maxPhotoEmpty').style.display=photos.length?'none':'block';photos.sort((a,b)=>a.created-b.created).forEach(photo=>{const item=document.createElement('div');item.className='photo-card';const img=document.createElement('img');img.alt='Max adventure memory';img.src=URL.createObjectURL(photo.blob);img.addEventListener('click',()=>openPhotoViewer(img.src,img.alt));const caption=document.createElement('input');caption.maxLength=100;caption.placeholder='Add a little memory…';caption.value=photo.caption||'';caption.addEventListener('change',()=>{photo.caption=caption.value;savePhoto(photo)});const del=document.createElement('button');del.className='photo-delete';del.type='button';del.textContent='Remove photo';del.addEventListener('click',()=>deletePhoto(photo.id).then(renderMaxMemories));item.append(img,caption,del);host.append(item)})}).catch(()=>{$('maxPhotoEmpty').textContent='Photo storage is unavailable in this browser.'})}
  $('maxPhotoPicker').addEventListener('change',async()=>{const files=[...$('maxPhotoPicker').files||[]];if(!files.length)return;try{for(const file of files){if(file.type.startsWith('image/'))await savePhoto({id:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random()),city:'max::all',blob:file,caption:'',created:Date.now()})}renderMaxMemories()}catch(e){alert("Max's photos could not be saved.")}finally{$('maxPhotoPicker').value=''}});
- function renderSouvenirs(){getCityPhotos('souvenirs').then(photos=>{const host=$('souvenirGallery');host.innerHTML='';$('souvenirEmpty').style.display=photos.length?'none':'block';$('souvenirCount').textContent=photos.length+' keepsakes';photos.sort((a,b)=>b.created-a.created).forEach(photo=>{const item=document.createElement('div');item.className='photo-card';const img=document.createElement('img');img.alt='Souvenir from '+(photo.place||'our adventures');img.src=URL.createObjectURL(photo.blob);img.addEventListener('click',()=>openPhotoViewer(img.src,img.alt));const title=document.createElement('div');title.style.cssText='font:13px Arial,sans-serif;color:var(--forest);margin:7px 0 3px';title.textContent=photo.note||'A little keepsake';const place=document.createElement('div');place.style.cssText='font:11px Arial,sans-serif;color:var(--muted)';place.textContent=photo.place||'Our adventures';const del=document.createElement('button');del.className='photo-delete';del.type='button';del.textContent='Remove souvenir';del.addEventListener('click',()=>deletePhoto(photo.id).then(renderSouvenirs));item.append(img,title,place,del);host.append(item)})}).catch(()=>{$('souvenirEmpty').textContent='Souvenir storage is not available in this browser.'})}
+ function renderSouvenirs(){getCityPhotos('souvenirs').then(photos=>{const host=$('souvenirGallery');host.innerHTML='';$('souvenirEmpty').style.display=photos.length?'none':'block';$('souvenirCount').textContent=photos.length+' keepsakes';if(typeof updateHomeCounters==='function')updateHomeCounters();photos.sort((a,b)=>b.created-a.created).forEach(photo=>{const item=document.createElement('div');item.className='photo-card';const img=document.createElement('img');img.alt='Souvenir from '+(photo.place||'our adventures');img.src=URL.createObjectURL(photo.blob);img.addEventListener('click',()=>openPhotoViewer(img.src,img.alt));const title=document.createElement('div');title.style.cssText='font:13px Arial,sans-serif;color:var(--forest);margin:7px 0 3px';title.textContent=photo.note||'A little keepsake';const place=document.createElement('div');place.style.cssText='font:11px Arial,sans-serif;color:var(--muted)';place.textContent=photo.place||'Our adventures';const del=document.createElement('button');del.className='photo-delete';del.type='button';del.textContent='Remove souvenir';del.addEventListener('click',()=>deletePhoto(photo.id).then(renderSouvenirs));item.append(img,title,place,del);host.append(item)})}).catch(()=>{$('souvenirEmpty').textContent='Souvenir storage is not available in this browser.'})}
 $('saveSouvenir').addEventListener('click',async()=>{const file=$('souvenirPhoto').files[0];if(!file)return alert('Choose a photo of your souvenir first.');try{await savePhoto({id:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random()),city:'souvenirs',blob:file,place:$('souvenirPlace').value.trim(),note:$('souvenirNote').value.trim(),created:Date.now()});$('souvenirPlace').value='';$('souvenirNote').value='';$('souvenirPhoto').value='';renderSouvenirs()}catch(e){alert('The souvenir photo could not be saved.')}});
 render();renderMax();renderMaxMemories();
 
@@ -269,6 +279,19 @@ let ourActivities = (() => {
   }
 })();
 function saveActivities() { localStorage.setItem(activitiesStorageKey, JSON.stringify(ourActivities)); }
+function updateHomeCounters() {
+  const souvenirCount = document.getElementById('souvenirTotal');
+  const maxCount = document.getElementById('maxAdventureTotal');
+  const activityCount = document.getElementById('activityTotal');
+  if (maxCount && typeof maxPlaces !== 'undefined' && typeof maxChecked !== 'undefined') {
+    maxCount.textContent = maxPlaces.filter(place => place.tasks.length > 0 && place.tasks.every((_, i) => !!maxChecked[place.name + '::' + i])).length;
+  }
+  if (activityCount) activityCount.textContent = ourActivities.filter(activity => !!activity.completed).length;
+  if (souvenirCount && typeof getCityPhotos === 'function') {
+    getCityPhotos('souvenirs').then(photos => { souvenirCount.textContent = photos.length; }).catch(() => {});
+  }
+}
+
 function renderActivitiesAlbum() {
   const host = document.getElementById('activitiesPhotoGallery');
   const empty = document.getElementById('activitiesPhotoEmpty');
@@ -339,6 +362,7 @@ function renderActivities() {
       activity.completed = checkbox.checked;
       item.classList.toggle('completed', activity.completed);
       saveActivities();
+      updateHomeCounters();
     });
     const name = document.createElement('span');
     name.className = 'activity-name';
@@ -355,6 +379,7 @@ function renderActivities() {
     item.append(label, remove);
     list.appendChild(item);
   });
+  updateHomeCounters();
 }
 (() => {
   const form = document.getElementById('activityForm');
